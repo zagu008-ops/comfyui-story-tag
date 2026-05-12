@@ -1,0 +1,18 @@
+[project]
+name = "comfyui-storyboard-llm"
+version = "1.0.0"
+description = "ComfyUI plugin: expand text into storyboard scenes and generate SD prompts using LLM"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = [
+    "openai>=1.0.0",
+    "requests>=2.28.0",
+]
+
+[project.urls]
+Repository = "https://github.com/your-username/comfyui-storyboard-llm"
+
+[tool.comfy]
+PublisherId = "storyboard-llm"
+DisplayName = "Storyboard LLM"
+Icon = "📖"
