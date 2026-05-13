@@ -425,23 +425,17 @@ class PromptConverterNode:
 
     @staticmethod
     def _format_prompts_text(scene_prompts: dict) -> str:
-        """Format scene prompts as human-readable text."""
+        """Format scene prompts as clean text, preserving only positive tags for easy copy/parsing."""
         lines = []
-        lines.append(f"🎨 Prompts for: {scene_prompts.get('title', '无标题')}")
-        lines.append("")
 
         for p in scene_prompts.get("prompts", []):
-            n = p.get("scene_number", "?")
-            title = p.get("scene_title", "")
-            lines.append(f"── Scene {n}: {title} ──")
-            lines.append(f"  ✅ Positive: {p.get('positive', '')}")
-            lines.append(f"  ❌ Negative: {p.get('negative', '')}")
-            lines.append(f"  📐 Size: {p.get('recommended_size', 'N/A')}")
-            lines.append(f"  🔢 Steps: {p.get('recommended_steps', 'N/A')} | "
-                         f"CFG: {p.get('recommended_cfg', 'N/A')}")
-            lines.append("")
+            # 极致精简：完全去掉标题，每行只保留纯净的 Positive 提示词
+            # 这样输出刚好是一行一个分镜，完美适配 ComfyUI 里的批量提示词(Batch Prompt)节点
+            positive = p.get("positive", "").strip()
+            if positive:
+                lines.append(positive)
 
-        return "\n".join(lines)
+        return "\n".join(lines).strip()
 
 
 # ═════════════════════════════════════════════════════════════════════════════

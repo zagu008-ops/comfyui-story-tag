@@ -1,0 +1,53 @@
+flowchart LR
+    %% 样式定义
+    classDef config fill:#6C5CE7,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef char fill:#E84393,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef core fill:#0984E3,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef out fill:#E17055,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef native fill:#2D3436,stroke:#fff,stroke-width:2px,color:#fff;
+
+    %% 原生节点
+    LoadImage["🖼️ Load Image\n(ComfyUI 原生)"]:::native
+    CLIP["CLIP Text Encode\n(ComfyUI 原生)"]:::native
+
+    %% 核心配置
+    Config["🔧 LLM Config"]:::config
+
+    %% 角色分支
+    Analyzer["👁️ Character Analyzer"]:::char
+    Define["✏️ Character Define"]:::char
+    Merge["🔀 Character Merge"]:::char
+    CharList["📋 Character List"]:::char
+
+    %% 主管线
+    Expander["📖 Story Expander"]:::core
+    Converter["🎨 Prompt Converter"]:::core
+
+    %% 输出组件
+    Selector["🎬 Scene Selector"]:::out
+
+    %% ---------- 连线区 ----------
+
+    %% 图片进入分析
+    LoadImage -- "[IMAGE]" --> Analyzer
+    
+    %% Config 贯穿全场
+    Config -- "[LLM_CONFIG]" --> Analyzer
+    Config -- "[LLM_CONFIG]" --> Expander
+    Config -- "[LLM_CONFIG]" --> Converter
+
+    %% 角色系统整合
+    Analyzer -- "[CHARACTER_PROFILE]<br>连入: base_profile" --> Merge
+    Define -- "[CHARACTER_PROFILE]<br>连入: override_profile" --> Merge
+    Merge -- "[CHARACTER_PROFILE]<br>连入: character_1" --> CharList
+    
+    %% 角色数据注入大纲和提示词
+    CharList -- "[CHARACTER_LIST]" --> Expander
+    CharList -- "[CHARACTER_LIST]" --> Converter
+
+    %% 主管线传递
+    Expander -- "[STORYBOARD]" --> Converter
+    Converter -- "[SCENE_PROMPTS]" --> Selector
+
+    %% 输出到原生组件
+    Selector -- "[STRING]<br>positive / negative" --> CLIP
