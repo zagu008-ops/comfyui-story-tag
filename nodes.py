@@ -316,8 +316,9 @@ class PromptConverterNode:
             },
         }
 
-    RETURN_TYPES = ("SCENE_PROMPTS", "STRING",)
-    RETURN_NAMES = ("scene_prompts", "prompts_text",)
+    RETURN_TYPES = ("SCENE_PROMPTS", "STRING", "STRING", "STRING",)
+    RETURN_NAMES = ("scene_prompts", "prompts_text", "positive_list", "negative_list",)
+    OUTPUT_IS_LIST = (False, False, True, True)
     FUNCTION = "convert"
     CATEGORY = "Storyboard LLM"
     DESCRIPTION = "Convert storyboard scenes into Stable Diffusion / ComfyUI prompts."
@@ -420,8 +421,11 @@ class PromptConverterNode:
             "prompts": prompts,
         }
 
+        pos_list = [p.get("positive", "") for p in prompts]
+        neg_list = [p.get("negative", negative_base) for p in prompts]
+
         prompts_text = self._format_prompts_text(scene_prompts)
-        return (scene_prompts, prompts_text)
+        return (scene_prompts, prompts_text, pos_list, neg_list)
 
     @staticmethod
     def _format_prompts_text(scene_prompts: dict) -> str:
@@ -506,8 +510,9 @@ class StoryToPromptsNode:
             },
         }
 
-    RETURN_TYPES = ("STORYBOARD", "SCENE_PROMPTS", "STRING", "STRING",)
-    RETURN_NAMES = ("storyboard", "scene_prompts", "story_text", "prompts_text",)
+    RETURN_TYPES = ("STORYBOARD", "SCENE_PROMPTS", "STRING", "STRING", "STRING", "STRING",)
+    RETURN_NAMES = ("storyboard", "scene_prompts", "story_text", "prompts_text", "positive_list", "negative_list",)
+    OUTPUT_IS_LIST = (False, False, False, False, True, True)
     FUNCTION = "generate"
     CATEGORY = "Storyboard LLM"
     DESCRIPTION = "All-in-one pipeline: expand text into story, then generate ComfyUI prompts."
@@ -527,13 +532,13 @@ class StoryToPromptsNode:
 
         # Step 2: Convert to prompts
         converter = PromptConverterNode()
-        scene_prompts, prompts_text = converter.convert(
+        scene_prompts, prompts_text, pos_list, neg_list = converter.convert(
             llm_config, storyboard, tag_mode, content_rating,
             art_style, quality_prefix, negative_base,
             character_list=character_list
         )
 
-        return (storyboard, scene_prompts, story_text, prompts_text)
+        return (storyboard, scene_prompts, story_text, prompts_text, pos_list, neg_list)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
